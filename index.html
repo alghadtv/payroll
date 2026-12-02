@@ -182,7 +182,7 @@ const DEF={month:'اكتوبر',year:2026,cap:12200,rates:[800,650,550,275,600],
  {id:'r9',name:'حسام محمد عبد الحميد محمد',grade:'الأولى',code:'606875',c:[0,0,0,0,22]},
  {id:'r10',name:'سامح سامي صيام',grade:'الأولى',code:'396571',c:[2,5,0,0,12]},
  {id:'r11',name:'أحمد عبد السلام محمد المعداوي',grade:'الأولى',code:'596411',c:[0,16,0,0,3]},
- {id:'r12',name:'هاني أحمد',grade:'الأولى',code:'',c:[10,0,0,2,8]}]};
+ {id:'r12',name:'هاني أحمد إبراهيم محمد',grade:'الأولى',code:'396081',c:[10,0,0,2,8]}]};
 const KEY='payroll-proto-v1';
 const clone=o=>JSON.parse(JSON.stringify(o));
 let S=clone(DEF),lastDel=null,DL=null,cur='home';
@@ -209,7 +209,7 @@ const NOV={'حسيب':{2:'السويس',4:'برج العرب',5:'١٢ظ شمس �
  'سامح':{2:'الاسماعيلية',4:'الاسماعيلية',5:'السويس',6:'القاهرة',7:'هيئة قناة السويس',9:'برج العرب'},
  'المعداوي':{3:'الاسماعيلية',4:'برج العرب ستيدي',5:'الاسماعيلية',6:'القاهرة ستيدي',7:'الاسماعيلية',8:'السويس'}};
 const OCT={"حسيب": ["-------ض--ا-ا----ضا------ا-ا-ا", "-----ض-ض--ااا-----اا-----ا-ااا-"], "زيزو": ["-ا-----------ا--ا--------------", "-ا---ااا-ا-اااااااااا--اا---ا--"], "مكي": ["-----------اا-----ا----------اا", "--سس-اا----اا---اااا---اا--اااا"], "متولي": ["-------ا--ا-ااح--اااا---ك------", "------اا--ا-ااح--اااا--اك---ا--"], "يحيى": ["-------ا--ك---------ا-ا-كا-----", "------اا--كا------اااسااك-ساا--"], "كريم": ["------كك---اك------كك------ككاك", "------كك---اك------كك------ككاك"], "مروة": ["--ح----ا--ا--ض--ح------ح-ا---اح", "--ح---اا--اا-ض--ح-اا---حا--اااح"], "حسام": ["-اااا--ا--ا------ااا--ا-------ا", "-اااا--ا--ا------ااا--ا-------ا"], "سامح": ["-ض-----ك--------ا-ا-ك--ا-----اا", "-ض----اك---ا----ا-ا-ك--ا----كاا"], "المعداوي": ["------ك-----ك-----ككك------ك-كك", "------ك----اك-----ككك--اا--ك-كك"], "هاني": ["--------ا--ض---اضاح--ضاضضا-----", "-----------ض---اضاح--ضاضض------"], "محمد عادل": ["-اااا--ا----ا------ا---------اا", "-اااا-اا----ا------اا--------اا"]};
-const SCOLS=[['حسيب','341822','إيهاب حسيب عبد السلام رمضان'],['زيزو','442045','محمد عبد العزيز محمد أحمد'],['مكي','442036','أحمد محمد مهني مكي'],['متولي','601562','محمود متولي محمد متولي'],['يحيى','444341','أحمد عبد النبي عبد الجواد يحيى'],['كريم','601601','كريم محمود قرني عويس'],['مروة','606547','مروة أحمد محمد عبد الرحمن'],['حسام','606875','حسام محمد عبد الحميد محمد'],['سامح','396571','سامح سامي صيام'],['المعداوي','596411','أحمد عبد السلام محمد المعداوي'],['هاني','','هاني أحمد']];
+const SCOLS=[['حسيب','341822','إيهاب حسيب عبد السلام رمضان'],['زيزو','442045','محمد عبد العزيز محمد أحمد'],['مكي','442036','أحمد محمد مهني مكي'],['متولي','601562','محمود متولي محمد متولي'],['يحيى','444341','أحمد عبد النبي عبد الجواد يحيى'],['كريم','601601','كريم محمود قرني عويس'],['مروة','606547','مروة أحمد محمد عبد الرحمن'],['حسام','606875','حسام محمد عبد الحميد محمد'],['سامح','396571','سامح سامي صيام'],['المعداوي','596411','أحمد عبد السلام محمد المعداوي'],['هاني','396081','هاني أحمد إبراهيم محمد']];
 function seedSched(){const cols=SCOLS.map(([n,code,full])=>({n,full,rid:code?rid(code):(S.rows.find(r=>norm(r.name)===norm(full))?.id||'')})),o={},nv={};
  cols.forEach((c,ci)=>{(OCT[c.n]||[]).forEach((row,s)=>[...row].forEach((ch,i)=>{if(ch!=='-')o[`${ci}-${i+1}-${s}`]={t:'',k:classify(ch)}}));
   Object.entries(NOV[c.n]||{}).forEach(([d,t])=>nv[`${ci}-${d}-0`]={t,k:classify(t)})});
@@ -246,12 +246,15 @@ var DEP=null;try{DEP=JSON.parse(localStorage.getItem(DKEY))}catch(e){}
 if(!DEP||!DEP.list){const q=seedQ2();DEP={cur:0,list:[{id:'fad',name:'التصوير الخارجي · الفضائية',S,SC},{id:'q2',name:'الفيديو كاسيت · ق٢',S:q.S,SC:q.SC}]}}
 if(!DEP.seeded)DEP.seeded=[];
 if(!DEP.seeded.includes('mt')){if(!DEP.list.some(d=>d.id==='mt')){const r=seedRates();DEP.list.push({id:'mt',name:'المصورين المتعاملين',S:r.S,SC:r.SC})}DEP.seeded.push('mt')}
+if(!DEP.seeded.includes('hany')){const f=DEP.list.find(d=>d.id==='fad');if(f){const r=f.S.rows.find(r=>r.id==='r12'||norm(r.name)===norm('هاني أحمد'));if(r){if(!r.code)r.code='396081';if(norm(r.name)===norm('هاني أحمد'))r.name='هاني أحمد إبراهيم محمد'}const c=f.SC.cols.find(c=>norm(c.n)===norm('هاني'));if(c&&(!c.full||norm(c.full)===norm('هاني أحمد')))c.full='هاني أحمد إبراهيم محمد'}DEP.seeded.push('hany')}
 S=DEP.list[DEP.cur].S;SC=DEP.list[DEP.cur].SC;
 function saveAll(){if(!DEP)return;DEP.list[DEP.cur].S=S;DEP.list[DEP.cur].SC=SC;try{localStorage.setItem(DKEY,JSON.stringify(DEP))}catch(e){}}
 saveAll();
 function switchDept(i){saveAll();DEP.cur=i;S=DEP.list[i].S;SC=DEP.list[i].SC;sCol=0;sDay=1;saveAll()}
 const dname=()=>DEP.list[DEP.cur].name;
-function deptTotals(dp){const kS=S;S=dp.S;const t=totals();t.n=dp.S.rows.length;S=kS;return t}
+function autoSync(){if(S.kind==='rates'||S.auto===false)return;S.month=omo(MONTHS[SC.m]);S.year=SC.y;SC.cols.forEach((c,ci)=>{const r=c.rid&&S.rows.find(r=>r.id===c.rid);if(r&&!r.fixed)r.c=counts(ci).slice(0,5)})}
+const linkedRow=r=>S.auto!==false&&S.kind!=='rates'&&SC.cols.some(c=>c.rid===r.id);
+function deptTotals(dp){const kS=S,kSC=SC;S=dp.S;SC=dp.SC;autoSync();const t=totals();t.n=dp.S.rows.length;S=kS;SC=kSC;return t}
 function countsIn(m,ci){const c=[0,0,0,0,0,0];for(const[k,v]of Object.entries(m||{}))if(k.split('-')[0]==ci)c[v.k]++;return c}
 function crossCheck(){const mi=MONTHS.findIndex(m=>norm(m)===norm(S.month));if(mi<0)return[];const m=SC.data[`${S.year}-${String(mi+1).padStart(2,'0')}`];if(!m||!Object.keys(m).length)return[];
  const out=[];SC.cols.forEach((c,ci)=>{const r=c.rid&&S.rows.find(r=>r.id===c.rid);if(!r||r.fixed)return;const a=countsIn(m,ci).slice(0,5);
@@ -317,7 +320,7 @@ const V={
    ${S.kind==='rates'?'':`<div class="r"><span>في كشف الأجور</span><select data-link="${sCol}"><option value="">مش مربوط</option>${S.rows.map(r=>`<option value="${esc(r.id)}" ${r.id===c.rid?'selected':''}>${esc(r.name)}</option>`).join('')}</select></div>
    <div class="r"><span>${ar(cnt.slice(0,5).reduce((x,y)=>x+y,0))} وردية · المستحق</span><span>${money(a.due)}${a.raw>a.due?` <span class="tag w">ضايع ${money(a.raw-a.due)}</span>`:''}</span></div>`}</div>`}
   else{h+=`<div class="grid" id="grid"><table><thead><tr><th>التاريخ</th>${SC.cols.map(c=>`<th>${esc(c.n)}</th>`).join('')}</tr></thead><tbody>${Array.from({length:D},(_,i)=>i+1).map(d=>`<tr><td>${ar(SC.m+1)}/${ar(d)}<br>${WD[wd(d)]}</td>${SC.cols.map((c,ci)=>{const vs=cellOf(ci,d).filter(Boolean);return `<td data-cell="${ci}-${d}" class="${vs.length?'c'+vs[0].k:''}">${vs.map(v=>`<div><b>${CODES[v.k]}</b> ${v.t?esc(v.t):''}</div>`).join('')}</td>`}).join('')}</tr>`).join('')}</tbody></table></div>`}
-  return h+`<div class="acts">${S.kind==='rates'?'<a class="btn" href="#rates" style="display:grid;place-items:center;text-decoration:none">كشف المعدلات</a>':'<button class="btn" id="toPay">نقل للكشف</button>'}<button class="btn ghost" id="imp">استيراد جدول</button></div><p class="foot" style="padding-top:4px">كل مصور ليه وردية صباحي ووردية مسائي في اليوم. "ا" أوردر خارجي وبيتحسب في خانة برامج في كشف الأجور. لو كتبت مكان من غير نوع بيتحسب أوردر خارجي.</p>`}},
+  return h+`<div class="acts">${S.kind==='rates'?'<a class="btn" href="#rates" style="display:grid;place-items:center;text-decoration:none">كشف المعدلات</a>':S.auto!==false?'<a class="btn" href="#sheet" style="display:grid;place-items:center;text-decoration:none">كشف الأجور</a>':'<button class="btn" id="toPay">نقل للكشف</button>'}<button class="btn ghost" id="imp">استيراد جدول</button></div><p class="foot" style="padding-top:4px">كل مصور ليه وردية صباحي ووردية مسائي في اليوم. "ا" أوردر خارجي وبيتحسب في خانة برامج في كشف الأجور. لو كتبت مكان من غير نوع بيتحسب أوردر خارجي.</p>`}},
  rates:{t:'كشف المعدلات',x:true,r(){const p=rPrev();return `<p class="sec">الفترة من ٢٦ ${MONTHS[p.m]} لـ ٢٥ ${MONTHS[SC.m]} ${ar(SC.y)}. غيّر الشهر من جدول الورديات (الشهر هو آخر الفترة).</p><div class="sheets" id="sheets">${ratesHTML()}</div>`}},
  att:{t:'كشف الحضور الرسمي',x:true,r(){return `<p class="sec">نفس شكل كشف الحضور الورقي لشهر ${MONTHS[SC.m]} ${ar(SC.y)}: صف صباحي وصف مسائي لكل مصور، وحرف لكل وردية. غيّر الشهر من جدول الورديات.</p><div class="sheets" id="sheets">${attHTML()}</div>`}},
  all:{t:'كل الإدارات',x:true,r(){let G=0,L=0;const rows=DEP.list.map((dp,i)=>{if(dp.S.kind==='rates'){const n=deptShifts(dp);return `<button class="card" data-dept="${i}" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;text-align:start;cursor:pointer"><span class="tx"><b>${esc(dp.name)}</b><small>${ar(dp.SC.cols.length)} مصور · كشف معدلات</small></span><span class="amt">${ar(n)} وردية</span>${CHEV}</button>`}const t=deptTotals(dp);G+=t.tot;L+=t.lost;return `<button class="card" data-dept="${i}" style="width:100%;border-left:0;border-right:0;border-top:0;background:none;font:inherit;text-align:start;cursor:pointer"><span class="tx"><b>${esc(dp.name)}</b><small>${ar(t.n)} مصور · ${ar(t.over)} عدّوا الحد</small></span><span class="amt">${money(t.tot)}${t.lost?`<span class="tag w">ضايع ${money(t.lost)}</span>`:''}</span>${CHEV}</button>`}).join('');
@@ -335,7 +338,7 @@ const V={
   return `<div class="cap"><div class="r"><span>${esc(r.name)}</span><small class="${left<0?'w':''}">${left>=0?'فاضل '+money(left):'زيادة '+money(-left)}</small></div><div class="meter"><i class="${left<0?'o':''}" style="width:${p}%"></i></div></div>`}).join('')}},
  sheet:{t:'كشف الأجور الرسمي',x:true,r(){return `<p class="sec">نفس شكل الكشف الورقي. نزّله Word للتعديل أو PDF للطباعة.</p><div class="sheets" id="sheets">${sheetHTML()}</div>`}},
  settings:{t:'الإعدادات',x:true,r(){const DT={hd2:'إدارة التصوير الخارجي بالفضائية المصرية',payUnit:'الفضائية المصرية',attHead:'إدارة التصوير الخارجي بالقناة الفضائية المصرية'};const f=(k,l,t='text')=>`<label class="f">${l}<input data-s="${k}" type="${t}" value="${esc(k==='deptName'?dname():(S[k]??DT[k]??''))}"></label>`;
-  return `<div class="pad"><div class="two">${f('month','الشهر')}${f('year','السنة','number')}</div><div class="two">${f('cap','الحد الأقصى (جنيه)','number')}${f('perPage','أسماء في كل صفحة','number')}</div>
+  return `<div class="pad">${S.kind==='rates'?'':`<label class="sw"><input type="checkbox" id="autoT" ${S.auto!==false?'checked':''}> كشف الأجور يتملى تلقائيًا من جدول الورديات (للشهر اللي ظاهر في الجدول)</label>`}<div class="two">${f('month','الشهر')}${f('year','السنة','number')}</div><div class="two">${f('cap','الحد الأقصى (جنيه)','number')}${f('perPage','أسماء في كل صفحة','number')}</div>
   <p class="sec" style="padding:6px 0">سعر الوردية</p><div class="two">${CATS.map((c,i)=>`<label class="f">${c}<input type="number" data-r="${i}" value="${esc(S.rates[i])}"></label>`).join('')}</div>
   <p class="sec" style="padding:6px 0">الدرجات اللي ليها أسعار مختلفة</p>${(S.grades||[]).map((g,gi)=>`<div class="slotbox"><div class="two"><label class="f">اسم الدرجة<input data-g="${gi}" data-gf="n" value="${esc(g.n)}"></label><label class="f">الحد الأقصى<input type="number" data-g="${gi}" data-gf="cap" value="${esc(g.cap)}"></label></div><div class="two">${CATS.map((c,i)=>`<label class="f">${c}<input type="number" data-g="${gi}" data-gr="${i}" value="${esc(g.rates[i])}"></label>`).join('')}</div><button class="btn ghost" data-gdel="${gi}" style="min-height:40px">حذف الدرجة</button></div>`).join('')}<button class="btn ghost" id="gAdd" style="margin-bottom:14px">+ إضافة درجة</button>
   <p class="sec" style="padding:6px 0">الإدارة</p>${f('deptName','اسم الإدارة في التطبيق')}${f('hd2','اسم الإدارة في رأس كشف الأجور')}${f('payUnit','في عنوان كشف الأجور: بإدارة تصوير …')}${f('attHead','عنوان كشف الحضور')}
@@ -345,7 +348,7 @@ const V={
   <label class="f">الاسم<input data-p="name" value="${esc(r.name)}"></label>
   <div class="two"><label class="f">رقم الحاسب<input data-p="code" inputmode="numeric" value="${esc(r.code)}"></label><label class="f">الدرجة<input data-p="grade" value="${esc(r.grade)}"></label></div>
   <label class="sw"><input type="checkbox" data-p="fixed" ${r.fixed?'checked':''}> مبلغ ثابت (المدير)</label>
-  <div id="steps" class="${r.fixed?'dis':''}">${CATS.map((c,j)=>`<div class="st"><div><b>${c}</b><small>${money(gradeOf(r).rates[j])} جنيه للوردية</small></div><div class="ctl"><button data-j="${j}" data-d="-1" aria-label="أقل">−</button><input type="number" min="0" inputmode="numeric" data-j="${j}" value="${+r.c[j]||0}" aria-label="${c}"><button data-j="${j}" data-d="1" aria-label="أكتر">+</button></div><span class="ln" id="ln${j}"></span></div>`).join('')}</div>
+  ${linkedRow(r)&&!r.fixed?`<p class="capok" style="margin:0 0 6px">الأعداد دي بتتملى لوحدها من جدول الورديات لشهر ${esc(S.month)} ${ar(S.year)}. لو عايز تعدّل، عدّل في الجدول.</p>`:''}<div id="steps" class="${r.fixed||linkedRow(r)?'dis':''}">${CATS.map((c,j)=>`<div class="st"><div><b>${c}</b><small>${money(gradeOf(r).rates[j])} جنيه للوردية</small></div><div class="ctl"><button data-j="${j}" data-d="-1" aria-label="أقل">−</button><input type="number" min="0" inputmode="numeric" data-j="${j}" value="${+r.c[j]||0}" aria-label="${c}"><button data-j="${j}" data-d="1" aria-label="أكتر">+</button></div><span class="ln" id="ln${j}"></span></div>`).join('')}</div>
   <div class="tot" id="tot"></div><button class="btn danger" id="del">حذف المصور</button></div>`}}
 };
 function personTotals(i){const r=S.rows[i],k=calc(r);if(!r)return;
@@ -353,7 +356,7 @@ function personTotals(i){const r=S.rows[i],k=calc(r);if(!r)return;
  const CAP=gradeOf(r).cap,p=Math.min(100,k.raw/CAP*100);
  $('tot').innerHTML=`<div class="r"><span>الحسبة</span><span>${money(k.raw)}</span></div><div class="r"><span>المستحق</span><span class="big">${money(k.due)}</span></div><div class="meter"><i class="${k.lost>0?'o':''}" style="width:${p}%"></i></div>${k.lost>0?`<small style="color:var(--warn)">${money(k.lost)} جنيه فوق الحد الأقصى مش هتتصرف</small>`:`<small style="color:var(--mute)">فاضل ${money(CAP-k.raw)} للحد الأقصى</small>`}`}
 
-function route(keep){const g=$('grid'),gs=g?[g.scrollTop,g.scrollLeft]:null,ds=$('days')?.scrollLeft,ws=window.scrollY;let h=location.hash.slice(1)||'home',pi=null;const m=h.match(/^p(\d+)$/);
+function route(keep){autoSync();const g=$('grid'),gs=g?[g.scrollTop,g.scrollLeft]:null,ds=$('days')?.scrollLeft,ws=window.scrollY;let h=location.hash.slice(1)||'home',pi=null;const m=h.match(/^p(\d+)$/);
  if(m){pi=+m[1];if(!S.rows[pi]){h='entry';pi=null}else h='person'}
  if(!V[h])h='home';cur=h;const v=V[h];
  $('hTitle').textContent=h==='person'?(S.rows[pi].name||'مصور جديد'):h==='home'?'كشف الأجور':v.t;
@@ -500,6 +503,7 @@ $('view').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
  else if(b.id==='gAdd'){(S.grades||(S.grades=[])).push({n:'درجة جديدة',rates:S.rates.slice(),cap:S.cap});save();route(true)}
  else if(b.dataset.gdel!==undefined){S.grades.splice(+b.dataset.gdel,1);save();route(true)}
  else if(b.id==='delDept'){modal(`<h2>حذف ${esc(dname())}؟</h2><p class="s2">كل مصورين وورديات الإدارة دي هتتمسح من الجهاز ده.</p><div class="acts" style="padding:0"><button class="btn" id="ddGo" style="background:var(--warn);border-color:var(--warn)">حذف</button><button class="btn ghost" id="ddNo">إلغاء</button></div>`);$('ddGo').onclick=()=>{DEP.list.splice(DEP.cur,1);DEP.cur=0;S=DEP.list[0].S;SC=DEP.list[0].SC;saveAll();closeModal();location.hash='home';route()};$('ddNo').onclick=closeModal}});
+$('view').addEventListener('change',e=>{if(e.target.id!=='autoT')return;S.auto=e.target.checked;save();toast(S.auto?'كشف الأجور هيتملى تلقائيًا.':'الملء التلقائي اتقفل. استخدم "نقل للكشف" من الجدول.')});
 $('view').addEventListener('change',async e=>{if(e.target.id!=='bkFile')return;const f=e.target.files[0];if(!f)return;bkRestore(await f.text());e.target.value=''});
 $('view').addEventListener('click',e=>{const b=e.target.closest('#deptBtn,[data-dept],#newDept,[data-fixed],#bkSave,#bkShare');if(!b)return;
  if(b.id==='bkSave')return bkSave(false);if(b.id==='bkShare')return bkSave(true);
@@ -532,7 +536,8 @@ const SIG1=()=>['مدير إدارة التصوير بالكاميرات الم�
 const omo=m=>String(m).replace(/^أ/,'ا');
 const titleParts=()=>[`كشف أجور السادة المصورين بإدارة تصوير ${S.payUnit||'الفضائية المصرية'} عن شهر `,omo(S.month),' '+S.year];
 const titleTxt=()=>titleParts().join('');
-const paged=()=>{const per=Math.max(1,+S.perPage||6),p=[];for(let s=0;s<S.rows.length;s+=per)p.push(S.rows.slice(s,s+per).map((r,j)=>[r,s+j]));return p};
+const shown=()=>S.rows.filter(r=>r.fixed||r.c.some(n=>+n>0));
+const paged=()=>{const per=Math.max(1,+S.perPage||6),p=[],L=shown();for(let s=0;s<L.length;s+=per)p.push(L.slice(s,s+per).map((r,j)=>[r,s+j]));return p};
 const COLS=[30,190,55,70,50,50,50,50,50,50,50,50,50,50,85];
 const cellsOf=r=>r.fixed?null:r.c.map(n=>+n?ar(+n):'--');
 function sheetHTML(){const th=`<tr><th rowspan="2">م</th><th rowspan="2">الاسم</th><th rowspan="2">الدرجة</th><th rowspan="2">رقم الحاسب</th><th colspan="5">الفئة بالجنيه المصري</th><th colspan="5">عدد الورديات</th><th rowspan="2">المبلغ المستحق</th></tr><tr>${CATS.map(c=>`<th>${c}</th>`).join('').repeat(2)}</tr>`;
@@ -556,7 +561,7 @@ function topic(){const pi=+$('view').dataset.pi,P=period();
  if(cur==='settings')return{title:'إعدادات الكشف — '+P,table:{head:['البند','القيمة'],w:[50,50],rows:[['الشهر',S.month],['السنة',ar(S.year)],['الحد الأقصى',money(S.cap)+' جنيه'],...CATS.map((c,i)=>['سعر '+c,money(S.rates[i])+' جنيه']),...(S.grades||[]).flatMap(g=>[['درجة '+g.n+': الحد الأقصى',money(g.cap)+' جنيه'],...CATS.map((c,i)=>['درجة '+g.n+': سعر '+c,money(g.rates[i])+' جنيه'])]),['أسماء في كل صفحة',ar(S.perPage)],['مدير الإدارة',S.manager],['رئيس الإدارة المركزية',S.head]]}};
  if(cur==='person'){const r=S.rows[pi],k=calc(r);return{title:`ورديات ${r.name||'مصور'} — ${P}`,lines:[`رقم الحاسب: ${ar(r.code)||'غير مسجل'} · الدرجة: ${r.grade}`],table:{head:['الفئة','العدد','السعر','الإجمالي'],w:[40,15,20,25],rows:r.fixed?[['مبلغ ثابت','','',money(gradeOf(r).cap)]]:[...CATS.map((c,j)=>[c,ar(+r.c[j]||0),money(gradeOf(r).rates[j]),money((+r.c[j]||0)*gradeOf(r).rates[j])]),['الحسبة','','',money(k.raw)],['المستحق بعد الحد الأقصى','','',money(k.due)]]}}}
  return null}
-function officialTopic(){return{title:titleTxt(),lines:[HD1,hd2(),DECREE],table:{head:['م','الاسم','الدرجة','رقم الحاسب',...CATS,'المستحق'],rows:S.rows.map((r,i)=>[ar(i+1),r.name,r.grade,ar(r.code),...(cellsOf(r)||[S.fixedText,'','','','']),money(calc(r).due)])},after:[DECL,'',SIG1().join(' — '),SIG2().join(' — ')]}}
+function officialTopic(){return{title:titleTxt(),lines:[HD1,hd2(),DECREE],table:{head:['م','الاسم','الدرجة','رقم الحاسب',...CATS,'المستحق'],rows:shown().map((r,i)=>[ar(i+1),r.name,r.grade,ar(r.code),...(cellsOf(r)||[S.fixedText,'','','','']),money(calc(r).due)])},after:[DECL,'',SIG1().join(' — '),SIG2().join(' — ')]}}
 function toText(t){const o=[t.title,''];(t.lines||[]).forEach(l=>o.push(l));if(t.table){o.push('');o.push(t.table.head.join('\t'));t.table.rows.forEach(r=>o.push(r.join('\t')))}(t.after||[]).forEach((l,i)=>{if(!i)o.push('');o.push(l)});return o.join('\r\n')+'\r\n'}
 
 /* ---------- zip + docx ---------- */
@@ -640,14 +645,15 @@ const NAMES={rates:'معدلات المصورين المتعاملين',all:'إ�
 /* ---------- attendance sheet ---------- */
 const ATT_PER=7;
 const attTitle=()=>`${S.attHead||'إدارة التصوير الخارجي بالقناة الفضائية المصرية'} عن شهر ${omo(MONTHS[SC.m])} ${ar(SC.y)}`;
-const attPages=()=>{const p=[];for(let i=0;i<SC.cols.length;i+=ATT_PER)p.push(SC.cols.slice(i,i+ATT_PER).map((c,j)=>[c,i+j]));return p};
+const attShown=()=>SC.cols.map((c,ci)=>[c,ci]).filter(([c,ci])=>counts(ci).slice(0,5).some(n=>n>0)).map(([c,ci],i)=>[c,ci,i+1]);
+const attPages=()=>{const p=[],L=attShown();for(let i=0;i<L.length;i+=ATT_PER)p.push(L.slice(i,i+ATT_PER));return p};
 const attCell=(ci,d,s)=>{const v=md()[`${ci}-${d}-${s}`];return v?CODES[v.k]:'-'};
 const fullName=c=>c.full||(S.rows.find(r=>r.id===c.rid)?.name)||c.n;
-function attHTML(){const D=dim();return attPages().map(pg=>`<div class="pgbox"><div class="pg att"><h3>${esc(attTitle())}</h3><table><tr><th>ا</th><th class="n">الاسم</th>${Array.from({length:D},(_,i)=>`<th>${ar(i+1)}</th>`).join('')}</tr>${pg.map(([c,ci])=>[0,1].map(s=>`<tr class="${s?'g':''}">${s?'':`<td rowspan="2"><b>${ar(ci+1)}</b></td><td rowspan="2" class="n">${esc(fullName(c))}</td>`}${Array.from({length:D},(_,i)=>`<td>${attCell(ci,i+1,s)}</td>`).join('')}</tr>`).join('')).join('')}</table><div class="sg1">مدير ادارة التصوير بالكاميرات المحمولة</div></div></div>`).join('')}
+function attHTML(){const D=dim();return attPages().map(pg=>`<div class="pgbox"><div class="pg att"><h3>${esc(attTitle())}</h3><table><tr><th>ا</th><th class="n">الاسم</th>${Array.from({length:D},(_,i)=>`<th>${ar(i+1)}</th>`).join('')}</tr>${pg.map(([c,ci,n])=>[0,1].map(s=>`<tr class="${s?'g':''}">${s?'':`<td rowspan="2"><b>${ar(n)}</b></td><td rowspan="2" class="n">${esc(fullName(c))}</td>`}${Array.from({length:D},(_,i)=>`<td>${attCell(ci,i+1,s)}</td>`).join('')}</tr>`).join('')).join('')}</table><div class="sg1">مدير ادارة التصوير بالكاميرات المحمولة</div></div></div>`).join('')}
 function attDocx(){const D=dim(),TW=15398,wM=380,wN=2300,wd_=Math.floor((TW-wM-wN)/D);
  const body=attPages().map((pg,pi)=>(pi?'<w:p><w:r><w:br w:type="page"/></w:r></w:p>':'')+WP(attTitle(),{sz:26,b:true,jc:'center',after:160})+
   WT([wM,wN,...Array(D).fill(wd_)],`<w:tr><w:trPr><w:tblHeader/></w:trPr>${WC(wM,'ا',{b:true,sz:22})}${WC(wN,'الاسم',{sh:'BFBFBF',b:true,sz:22})}${Array.from({length:D},(_,i)=>WC(wd_,String(i+1),{b:true,sz:16})).join('')}</w:tr>`+
-  pg.map(([c,ci])=>[0,1].map(s=>`<w:tr><w:trPr><w:trHeight w:val="320"/></w:trPr>${WC(wM,s?'':ar(ci+1),{vm:s?'c':'r',b:true,sz:22})}${WC(wN,s?'':fullName(c),{vm:s?'c':'r',b:true,sz:22,jc:null,sh:'BFBFBF'})}${Array.from({length:D},(_,i)=>WC(wd_,attCell(ci,i+1,s),{sz:24,sh:s?'BFBFBF':false,b:true})).join('')}</w:tr>`).join('')).join(''))+
+  pg.map(([c,ci,n])=>[0,1].map(s=>`<w:tr><w:trPr><w:trHeight w:val="320"/></w:trPr>${WC(wM,s?'':ar(n),{vm:s?'c':'r',b:true,sz:22})}${WC(wN,s?'':fullName(c),{vm:s?'c':'r',b:true,sz:22,jc:null,sh:'BFBFBF'})}${Array.from({length:D},(_,i)=>WC(wd_,attCell(ci,i+1,s),{sz:24,sh:s?'BFBFBF':false,b:true})).join('')}</w:tr>`).join('')).join(''))+
   WP('مدير ادارة التصوير بالكاميرات المحمولة',{sz:24,b:true,before:360})).join('');
  return docPkg(body,true)}
 function drawAtt(pg){const{cv,x,Wc,F,T,lines}=mkCanvas(true),M=34,R=Wc-M,AW=Wc-2*M,D=dim();
@@ -655,10 +661,10 @@ function drawAtt(pg){const{cv,x,Wc,F,T,lines}=mkCanvas(true),M=34,R=Wc-M,AW=Wc-2
  const wM=26,wN=150,wdd=(AW-wM-wN)/D,hh=26,rh=24;let y=M+38;
  const box=(rx,w,top,h,t,o={})=>{if(o.sh){x.fillStyle=o.sh;x.fillRect(rx-w,top,w,h);x.fillStyle='#111'}x.strokeRect(rx-w,top,w,h);F(o.sz||12,o.b);const ls=lines(t,w-6),lh=(o.sz||12)*1.25;ls.forEach((l,q)=>T(l,o.al==='right'?rx-5:rx-w/2,top+h/2+(q-(ls.length-1)/2)*lh,o.al==='right'?'right':'center'))};
  box(R,wM,y,hh,'ا',{b:1});box(R-wM,wN,y,hh,'الاسم',{sh:'#bfbfbf',b:1});for(let d=1;d<=D;d++)box(R-wM-wN-(d-1)*wdd,wdd,y,hh,String(d),{b:1,sz:11});y+=hh;
- pg.forEach(([c,ci])=>{box(R,wM,y,rh*2,ar(ci+1),{b:1});box(R-wM,wN,y,rh*2,fullName(c),{b:1,al:'right',sz:12,sh:'#bfbfbf'});
+ pg.forEach(([c,ci,n])=>{box(R,wM,y,rh*2,ar(n),{b:1});box(R-wM,wN,y,rh*2,fullName(c),{b:1,al:'right',sz:12,sh:'#bfbfbf'});
   [0,1].forEach(s=>{for(let d=1;d<=D;d++)box(R-wM-wN-(d-1)*wdd,wdd,y+s*rh,rh,attCell(ci,d,s),{b:1,sh:s?'#bfbfbf':null,sz:13})});y+=rh*2});
  y+=44;F(15,1);T('مدير ادارة التصوير بالكاميرات المحمولة',R-120,y);return cv}
-function attText(){const D=dim(),o=[attTitle(),'',['م','الاسم',...Array.from({length:D},(_,i)=>i+1)].join('\t')];SC.cols.forEach((c,ci)=>[0,1].forEach(s=>o.push([s?'':ci+1,s?'':fullName(c),...Array.from({length:D},(_,i)=>attCell(ci,i+1,s))].join('\t'))));o.push('','مدير ادارة التصوير بالكاميرات المحمولة');return o.join('\r\n')+'\r\n'}
+function attText(){const D=dim(),o=[attTitle(),'',['م','الاسم',...Array.from({length:D},(_,i)=>i+1)].join('\t')];attShown().forEach(([c,ci,n])=>[0,1].forEach(s=>o.push([s?'':n,s?'':fullName(c),...Array.from({length:D},(_,i)=>attCell(ci,i+1,s))].join('\t'))));o.push('','مدير ادارة التصوير بالكاميرات المحمولة');return o.join('\r\n')+'\r\n'}
 /* ---------- contractors rates sheet ---------- */
 const rPrev=()=>{const m=SC.m-1;return m<0?{y:SC.y-1,m:11}:{y:SC.y,m}};
 const rKey=(y,m)=>`${y}-${String(m+1).padStart(2,'0')}`;
@@ -668,14 +674,15 @@ const rCell=(day,ci,sl)=>{const v=rV(day,ci,sl);return v?CODES[v.k]:'-'};
 const rTotal=ci=>rDays().reduce((a,day)=>a+[0,1].filter(sl=>{const v=rV(day,ci,sl);return v&&v.k<5}).length,0);
 const rTitle=()=>`معدلات ${omo(MONTHS[SC.m])} المصورين المتعاملين ${SC.y}`;
 const RSIG='مدير إدارة التصوير بالكاميرات المحمولة';
-function ratesHTML(){const days=rDays();return `<div class="pgbox"><div class="pg att"><h3>${esc(rTitle())}</h3><table><tr><th class="n">الاسم</th>${days.map(x=>`<th>${x.lab}</th>`).join('')}<th>الأجمالي</th></tr>${SC.cols.map((c,ci)=>[0,1].map(sl=>`<tr class="${sl?'g':''}">${sl?'':`<td rowspan="2" class="n">${esc(fullName(c))}</td>`}${days.map(x=>`<td>${rCell(x,ci,sl)}</td>`).join('')}${sl?'':`<td rowspan="2"><b>${rTotal(ci)}</b></td>`}</tr>`).join('')).join('')}</table><div style="font-weight:700;margin-top:26px;text-align:left;font-size:16px">${RSIG}</div></div></div>`}
+const rShown=()=>SC.cols.map((c,ci)=>ci).filter(ci=>rTotal(ci)>0);
+function ratesHTML(){const days=rDays();return `<div class="pgbox"><div class="pg att"><h3>${esc(rTitle())}</h3><table><tr><th class="n">الاسم</th>${days.map(x=>`<th>${x.lab}</th>`).join('')}<th>الأجمالي</th></tr>${rShown().map(ci=>{const c=SC.cols[ci];return [0,1].map(sl=>`<tr class="${sl?'g':''}">${sl?'':`<td rowspan="2" class="n">${esc(fullName(c))}</td>`}${days.map(x=>`<td>${rCell(x,ci,sl)}</td>`).join('')}${sl?'':`<td rowspan="2"><b>${rTotal(ci)}</b></td>`}</tr>`).join('')}).join('')}</table><div style="font-weight:700;margin-top:26px;text-align:left;font-size:16px">${RSIG}</div></div></div>`}
 function ratesDocx(){const days=rDays(),lab={};days.forEach(x=>lab[x.idx]=x);const keep=new Set([0,32,...days.map(x=>x.idx)]);
  const tcs=r=>{const a=r.indexOf('<w:tc>'),z=r.lastIndexOf('</w:tc>')+7;return[r.slice(0,a),r.slice(a,z).match(/<w:tc>[\s\S]*?<\/w:tc>/g),r.slice(z)]};
  const setT=(c,v)=>{let i=0;return c.replace(/<w:t(?: [^>]*)?>[\s\S]*?<\/w:t>/g,()=>'<w:t xml:space="preserve">'+(i++?'':esc(v))+'</w:t>')};
  const build=(r,fn)=>{const[p,cs,q]=tcs(r);return p+cs.map((c,i)=>keep.has(i)?fn(c,i):'').join('')+q};
  let out=RT.pre1.replace('<w:t>نوفمبر</w:t>','<w:t>'+esc(omo(MONTHS[SC.m]))+'</w:t>').replace('<w:t>2026</w:t>','<w:t>'+SC.y+'</w:t>')+RT.grid.filter((g,i)=>keep.has(i)).join('')+RT.pre2;
  out+=build(RT.hdr,(c,i)=>lab[i]?setT(c,String(lab[i].lab)):c);
- SC.cols.forEach((col,ci)=>{out+=build(RT.ra,(c,i)=>i===0?setT(c,fullName(col)):i===32?setT(c,String(rTotal(ci))):setT(c,rCell(lab[i],ci,0)));out+=build(RT.rb,(c,i)=>(i===0||i===32)?c:setT(c,rCell(lab[i],ci,1)))});
+ rShown().forEach(ci=>{const col=SC.cols[ci];out+=build(RT.ra,(c,i)=>i===0?setT(c,fullName(col)):i===32?setT(c,String(rTotal(ci))):setT(c,rCell(lab[i],ci,0)));out+=build(RT.rb,(c,i)=>(i===0||i===32)?c:setT(c,rCell(lab[i],ci,1)))});
  return zip([...Object.entries(RT.parts),['word/document.xml',out+RT.post]])}
 function drawRates(list){const{cv,x,Wc,F,T,lines}=mkCanvas(true),M=30,R=Wc-M,AW=Wc-2*M,days=rDays(),n=days.length;
  F(18,1);T(rTitle(),Wc/2,M+16,'center');
@@ -684,9 +691,9 @@ function drawRates(list){const{cv,x,Wc,F,T,lines}=mkCanvas(true),M=30,R=Wc-M,AW=
  box(R,wN,y,hh,'الاسم',{sh:'#bfbfbf',b:1});days.forEach((d,i)=>box(R-wN-i*wd,wd,y,hh,String(d.lab),{b:1,sz:11}));box(R-wN-n*wd,wT,y,hh,'الأجمالي',{b:1,sz:10});y+=hh;
  list.forEach(ci=>{box(R,wN,y,rh*2,fullName(SC.cols[ci]),{b:1,al:'right',sz:12,sh:'#bfbfbf'});[0,1].forEach(sl=>days.forEach((d,i)=>box(R-wN-i*wd,wd,y+sl*rh,rh,rCell(d,ci,sl),{b:1,sh:sl?'#bfbfbf':null,sz:13})));box(R-wN-n*wd,wT,y,rh*2,String(rTotal(ci)),{b:1,sz:14});y+=rh*2});
  y+=46;F(15,1);T(RSIG,M+20,y,'left');return cv}
-function ratesText(){const days=rDays(),o=[rTitle(),'',['الاسم',...days.map(d=>d.lab),'الأجمالي'].join('\t')];SC.cols.forEach((c,ci)=>[0,1].forEach(sl=>o.push([sl?'':fullName(c),...days.map(d=>rCell(d,ci,sl)),sl?'':rTotal(ci)].join('\t'))));o.push('',RSIG);return o.join('\r\n')+'\r\n'}
+function ratesText(){const days=rDays(),o=[rTitle(),'',['الاسم',...days.map(d=>d.lab),'الأجمالي'].join('\t')];rShown().forEach(ci=>{const c=SC.cols[ci];[0,1].forEach(sl=>o.push([sl?'':fullName(c),...days.map(d=>rCell(d,ci,sl)),sl?'':rTotal(ci)].join('\t')))});o.push('',RSIG);return o.join('\r\n')+'\r\n'}
 const deptShifts=dp=>{const kS=S,kSC=SC;S=dp.S;SC=dp.SC;const n=SC.cols.reduce((a,c,ci)=>a+rTotal(ci),0);S=kS;SC=kSC;return n};
-async function build(fmt){if(cur==='rates'){if(fmt==='txt')return ratesText();if(fmt==='docx')return ratesDocx();await fonts();const idx=SC.cols.map((c,i)=>i),pages=[];for(let i=0;i<idx.length;i+=8)pages.push(idx.slice(i,i+8));return canvasesToPdf(pages.map(drawRates),true)}if(cur==='att'){if(fmt==='txt')return attText();if(fmt==='docx')return attDocx();await fonts();return canvasesToPdf(attPages().map(drawAtt),true)}const official=cur==='sheet',t=official?officialTopic():topic();if(!t)return null;
+async function build(fmt){if(cur==='rates'){if(fmt==='txt')return ratesText();if(fmt==='docx')return ratesDocx();await fonts();const idx=rShown(),pages=[];for(let i=0;i<idx.length;i+=8)pages.push(idx.slice(i,i+8));return canvasesToPdf(pages.map(drawRates),true)}if(cur==='att'){if(fmt==='txt')return attText();if(fmt==='docx')return attDocx();await fonts();return canvasesToPdf(attPages().map(drawAtt),true)}const official=cur==='sheet',t=official?officialTopic():topic();if(!t)return null;
  if(fmt==='txt')return toText(t);
  if(fmt==='docx')return official?officialDocx():topicDocx(t);
  await fonts();return official?canvasesToPdf(paged().map(drawOfficial),true):canvasesToPdf(drawTopic(t),!!t.wide)}
