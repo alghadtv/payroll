@@ -320,7 +320,7 @@ const V={
   const txt=v=>v?(v.t?esc(v.t):KINDS[v.k]):'';
   if(sTab==='day'){const n=SC.cols.reduce((a,c,ci)=>a+cellOf(ci,sDay).filter(v=>v&&v.k<5).length,0);
    h+=`<div class="days" id="days">${Array.from({length:D},(_,i)=>i+1).map(d=>`<button data-day="${d}" class="${d===sDay?'on':''}"><small>${WD[wd(d)].replace(/^ال/,'')}</small>${ar(d)}${has(d)?'<i></i>':''}</button>`).join('')}</div>
-   <div class="acts" style="padding:2px 16px 4px"><button class="btn ghost" id="msgDay">واتساب: اليوم ده</button><button class="btn ghost" id="msgTom">واتساب: بكرة</button></div><p class="sec" style="padding-top:6px">${WD[wd(sDay)]} ${ar(sDay)} ${MONTHS[SC.m]} · ${ar(n)} وردية</p>`+
+   <div class="acts" style="padding:2px 16px 4px"><button class="btn ghost" id="msgDay">واتساب: اليوم ده</button><button class="btn ghost" id="msgTom">واتساب: بكرة</button><button class="btn" id="voiceBtn" style="grid-column:1/-1">🎤 سجّل بالصوت</button></div><p class="sec" style="padding-top:6px">${WD[wd(sDay)]} ${ar(sDay)} ${MONTHS[SC.m]} · ${ar(n)} وردية</p>`+
    SC.cols.map((c,ci)=>{const vs=cellOf(ci,sDay),any=vs.some(Boolean);return `<button class="slot" data-cell="${ci}-${sDay}"><span class="nm">${esc(c.n)}${capTag(ci)}</span><span class="pl ${any?'':'e'}">${any?vs.map((v,s)=>v?`<span class="dl"><span class="k k${v.k}">${CODES[v.k]}</span> ${txt(v)}</span>`:'').join(''):'فاضي · اضغط للإضافة'}</span></button>`}).join('')}
   else if(sTab==='person'){const c=SC.cols[sCol],cnt=counts(sCol),lr=S.rows.find(r=>r.id===c.rid),a=amountOf(cnt,lr),G=gradeOf(lr),off=wd(1);
    h+=`<div class="chipsx">${SC.cols.map((x,ci)=>`<button data-col="${ci}" class="${ci===sCol?'on':''}">${esc(x.n)}</button>`).join('')}<button data-newcol="1">+ مصور</button></div>
@@ -417,6 +417,85 @@ function dayMsg(d){const L=[`*جدول ورديات ${WD[wd(d)]} ${ar(d)} ${MONT
  const lv=SC.cols.filter((c,ci)=>[0,1].some(s=>md()[`${ci}-${d}-${s}`]?.k===5)).map(c=>c.n);if(lv.length)L.push('',`*إجازة:* ${lv.join('، ')}`);
  const fr=SC.cols.filter((c,ci)=>![0,1].some(s=>md()[`${ci}-${d}-${s}`])).map(c=>c.n);if(fr.length)L.push((lv.length?'':'\n')+`*مالهمش ورديات:* ${fr.join('، ')}`);
  return L.join('\n')}
+/* ===== إدخال بالصوت ===== */
+const VW={add:['ضيف','ضيفي','اضف','اضيف','حط','حطي','سجل','سجلي','زود','نزل'],del:['شيل','شيلي','امسح','امسحي','احذف','احذفي','الغي','الغاء','شطب']};
+const VSLOT=[['صباحي','صباحى','الصبح','صبح','صباح','الصباحي'],['مسائي','مسائى','مسايي','المسا','مسا','مساء','بالليل','الليل','المسائي']];
+const VBOTH=['الاتنين','الاثنين','الورديتين','اليوم كله','طول اليوم'];
+const VKIND=[['تصوير','اضاءه','واضاءه','ضاد'],['كرين','الكرين'],['ستوديو','استوديو','استديو','ستديو','الاستوديو','الستوديو'],['احتياطي','احتياط','الاحتياطي'],['اوردر','الاوردر','خارجي','اوردار','برامج'],['اجازه','الاجازه','اجازات']];
+const vN=s=>norm(s).replace(/[ًٌٍَُِّْـ]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[،,.؟?!]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){if(Math.abs(a.length-b.length)>1)return 9;const m=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=m[0];m[0]=i;for(let j=1;j<=b.length;j++){const t=m[j];m[j]=Math.min(m[j]+1,m[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return m[b.length]}
+const wEq=(w,a)=>w===a||(w[0]==='و'&&w.slice(1)===a)||(a.length>=4&&lev(w,a)<=1)||(w[0]==='و'&&a.length>=4&&lev(w.slice(1),a)<=1);
+const inL=(w,L)=>L.some(a=>wEq(w,vN(a)));
+function vAliases(){const A=[],first={};SC.cols.forEach(c=>{const f=vN(c.full||'').split(' ')[0];if(f)first[f]=(first[f]||0)+1});
+ SC.cols.forEach((c,ci)=>{const row=S.rows.find(r=>r.id===c.rid),set=new Set([vN(c.n)]);[c.full,row&&row.name].forEach(x=>{const w=vN(x||'').split(' ').filter(Boolean);if(w.length>=2)set.add(w.slice(0,2).join(' '));if(w.length>=3)set.add(w.slice(0,3).join(' '));if(w[0]&&first[w[0]]===1&&w[0].length>=3)set.add(w[0])});
+  [...set].forEach(a=>{if(/^ال\S{3,}$/.test(a))set.add(a.slice(2))});set.forEach(a=>a&&A.push({ci,w:a.split(' ')}))});
+ return A.sort((x,y)=>y.w.length-x.w.length)}
+function vParse(text){let s=' '+vN(text)+' ',day=null;const D=dim();
+ let m=s.match(/ (?:يوم|اليوم) (\d{1,2}) /);if(m){day=+m[1];s=s.replace(m[0],' ')}
+ if(/ بكره /.test(s)){day=Math.min(sDay+1,D);s=s.replace(/ بكره /g,' ')}else if(/ (النهارده|انهارده) /.test(s)){s=s.replace(/ (النهارده|انهارده) /g,' ')}
+ if(day!=null&&(day<1||day>D))day=null;
+ const W=s.trim().split(' ').filter(Boolean),segs=[];let cur=null;
+ W.forEach(w=>{const v=inL(w,VW.add)?'add':inL(w,VW.del)?'del':null;if(v&&(!cur||cur.words.length)){cur={v,words:[]};segs.push(cur)}else if(v&&cur){cur.v=v}else{if(!cur){cur={v:'add',words:[],implicit:true};segs.push(cur)}cur.words.push(w)}});
+ const AL=vAliases(),acts=[];let lastSlot=null,lastK=null;
+ segs.forEach(g=>{let ws=g.words,place='';const fi=ws.findIndex((w,i)=>i>0&&(w==='في'||w==='فى'));
+  if(fi>=0){place=ws.slice(fi+1).filter(w=>!inL(w,[].concat(...VSLOT))&&!inL(w,[].concat(...VKIND))&&!VBOTH.includes(w)&&w!=='و').join(' ');ws=ws.slice(0,fi).concat(ws.slice(fi+1).filter(w=>inL(w,[].concat(...VSLOT))||inL(w,[].concat(...VKIND))))}
+  const KW=[].concat(...VSLOT,...VKIND,VBOTH).map(vN),AW=new Set([].concat(...AL.map(x=>x.w))),used=ws.map(w=>!AW.has(w)&&!AW.has(w.slice(1))&&inL(w,KW)),hits=[],hitW=new Set();
+  for(let i=0;i<ws.length;i++){if(used[i])continue;let best=null;
+   for(const a of AL){if(i+a.w.length>ws.length)continue;if(a.w.every((x,j)=>!used[i+j]&&wEq(ws[i+j],x))){if(!best||a.w.length>best.len){best={len:a.w.length,cis:[a.ci]}}else if(a.w.length===best.len&&!best.cis.includes(a.ci))best.cis.push(a.ci)}}
+   if(best){for(let j=0;j<best.len;j++){used[i+j]=true;hitW.add(i+j)}hits.push(best.cis)}}
+  const rest=ws.filter((w,i)=>!used[i]||inL(w,KW)&&!hitW.has(i)),rj=' '+rest.join(' ')+' ';
+  let slots=null;if(VBOTH.some(b=>rj.includes(' '+b+' ')))slots=[0,1];else{const f=[0,1].filter(i=>rest.some(w=>inL(w,VSLOT[i])));if(f.length)slots=f}
+  let k=null;for(let i=0;i<VKIND.length;i++)if(rest.some(w=>inL(w,VKIND[i]))){k=i;break}
+  if(k===null&&place)k=classify(place);
+  if(slots)lastSlot=slots;else if(g.v==='add'&&lastSlot&&!hits.length)slots=lastSlot;
+  if(k!==null)lastK=k;
+  if(!hits.length){if(acts.length&&(slots||k!==null||place)){const p=acts[acts.length-1];if(slots&&!p.slots)p.slots=slots;if(k!==null&&p.k==null)p.k=k;if(place&&!p.t)p.t=place}return}
+  hits.forEach(cis=>acts.push({v:g.v,cis,ci:cis.length===1?cis[0]:null,slots,k,t:place,on:true}))});
+ acts.forEach(a=>{if(a.v==='add'&&a.k==null)a.k=lastK;if(a.v==='del'&&!a.slots)a.slots=[0,1]});
+ return{day:day||sDay,acts,heard:W.length}}
+let vRec=null;
+function openVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let P={day:sDay,acts:[]},txt='';
+ modal(`<h2>تسجيل بالصوت</h2><p class="s2" id="vDay"></p>
+ <button class="btn" id="vMic" style="width:100%;min-height:64px;font-size:18px">🎤 اضغط واتكلم</button>
+ <p class="s2" id="vSt" style="margin:8px 0 0">${SR?'':'المتصفح ده مش بيدعم التعرّف على الصوت. افتح التطبيق من Chrome، أو اكتب الأمر تحت (أو استخدم ميكروفون الكيبورد).'}</p>
+ <label class="f" style="margin-top:10px">الأمر (تقدر تعدّله أو تكتبه)<textarea id="vTxt" rows="2" placeholder="مثال: ضيف هاني صباحي أوردر في ماسبيرو"></textarea></label>
+ <div id="vList"></div>
+ <details style="margin:6px 0 12px;font-size:14px;color:var(--mute)"><summary>أمثلة للأوامر</summary><p style="line-height:1.9;margin:6px 0">• ضيف صدقي صباحي أوردر<br>• ضيف مكي مسائي ستوديو في ماسبيرو<br>• ضيف هاني ومتولي الاتنين كرين<br>• شيل متولي مسائي<br>• شيل صدقي (يشيل الورديتين)<br>• بكرة ضيف مكي صباحي احتياطي<br>• يوم 20 ضيف هاني مسائي أوردر<br>الأنواع: أوردر/خارجي · احتياطي · ستوديو · كرين · تصوير وإضاءة · إجازة</p></details>
+ <div class="acts" style="padding:0"><button class="btn" id="vGo" disabled>تنفيذ</button><button class="btn ghost" id="vNo">إلغاء</button></div>`);
+ const M=$('modal'),slotTxt=s=>s?(s.length===2?'صباحي ومسائي':SLOTS[s[0]]):'';
+ const draw=()=>{$('vDay').textContent=`${WD[wd(P.day)]} ${ar(P.day)} ${MONTHS[SC.m]} ${ar(SC.y)}`;const L=$('vList');
+  if(!txt.trim()){L.innerHTML='';$('vGo').disabled=true;return}
+  if(!P.acts.length){L.innerHTML='<div class="capw" style="margin-top:6px">مافهمتش اسم مصور من الكلام ده. قول الاسم زي ما هو في الجدول (زي: '+SC.cols.slice(0,3).map(c=>esc(c.n)).join('، ')+').</div>';$('vGo').disabled=true;return}
+  L.innerHTML=P.acts.map((a,i)=>{const ready=a.ci!=null&&a.slots&&(a.v==='del'||a.k!=null);let warn='';
+   if(a.v==='add'&&ready&&a.k<5){const row=S.rows.find(r=>r.id===SC.cols[a.ci].rid);if(row){const c=counts(a.ci);a.slots.forEach(s=>{const v=md()[`${a.ci}-${P.day}-${s}`];if(v)c[v.k]--;c[a.k]++});if(amountOf(c,row).raw>gradeOf(row).cap)warn='<div class="capw" style="margin:8px 0 0">⚠️ كده هيعدّي الحد الأقصى، والزيادة مش هتتصرف.</div>'}}
+   const ex=a.ci!=null&&a.slots?a.slots.map(s=>md()[`${a.ci}-${P.day}-${s}`]).filter(Boolean):[];
+   return `<div class="slotbox" style="${a.on?'':'opacity:.45'}"><h3 style="display:flex;justify-content:space-between;align-items:center">${a.v==='add'?'➕ إضافة':'➖ شيل'} ${a.ci!=null?esc(SC.cols[a.ci].n):'<span style="color:var(--warn)">مين بالظبط؟</span>'}<button class="btn ghost" data-vt="${i}" style="width:auto;min-height:34px;padding:2px 12px">${a.on?'استبعاد':'رجّعه'}</button></h3>
+   ${a.ci==null?`<div class="chips" style="margin:0 0 8px">${a.cis.map(c=>`<button data-vi="${i}" data-vc="${c}">${esc(SC.cols[c].full||SC.cols[c].n)}</button>`).join('')}</div>`:''}
+   <div class="chips" style="margin:0 0 8px">${[[0],[1],[0,1]].map((s,j)=>`<button data-vi="${i}" data-vs="${j}" class="${a.slots&&a.slots.join()===s.join()?'on':''}">${slotTxt(s)}</button>`).join('')}</div>
+   ${a.v==='add'?`<div class="chips" style="margin:0 0 6px">${KINDS.map((n,k)=>`<button data-vi="${i}" data-vk="${k}" class="${a.k===k?'on':''}">${CODES[k]} · ${n}</button>`).join('')}</div>${a.t?`<small>المكان: ${esc(a.t)}</small>`:''}`:(ex.length?'':'<small>مفيش وردية مسجلة هنا أصلًا.</small>')}${warn}</div>`}).join('');
+  const ok=P.acts.filter(a=>a.on),n=ok.length;$('vGo').disabled=!n||ok.some(a=>a.ci==null||!a.slots||(a.v==='add'&&a.k==null));$('vGo').textContent=n?`تنفيذ (${ar(n)})`:'تنفيذ'};
+ const parse=()=>{P=vParse(txt);draw()};
+ draw();
+ $('vTxt').oninput=e=>{txt=e.target.value;parse()};
+ $('vNo').onclick=()=>{if(vRec)try{vRec.abort()}catch(_){};closeModal()};
+ $('vMic').onclick=()=>{if(!SR){$('vTxt').focus();return}
+  if(vRec){try{vRec.stop()}catch(_){};return}
+  const r=new SR();vRec=r;r.lang='ar-EG';r.interimResults=true;r.continuous=false;r.maxAlternatives=1;let base=txt.trim();
+  $('vMic').textContent='⏺ بسمعك… اضغط للإيقاف';$('vSt').textContent='اتكلم دلوقتي';
+  r.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;txt=(base?base+' و ':'')+t;$('vTxt').value=txt;parse()};
+  r.onerror=e=>{$('vSt').textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'الميكروفون مقفول. اسمح للموقع يستخدم الميكروفون من إعدادات المتصفح (علامة القفل جنب العنوان).':e.error==='no-speech'?'ماسمعتش حاجة، جرّب تاني.':e.error==='network'?'محتاج نت عشان التعرّف على الصوت.':'حصلت مشكلة في الميكروفون: '+e.error};
+  r.onend=()=>{vRec=null;if($('vMic')){$('vMic').textContent='🎤 اضغط واتكلم تاني';if(/بسمعك|اتكلم دلوقتي/.test($('vSt').textContent))$('vSt').textContent=txt?'راجع وبعدين اضغط تنفيذ':''}};
+  try{r.start()}catch(_){vRec=null}};
+ M.onclick=e=>{const t=e.target.closest('[data-vi],[data-vt]');if(!t)return;
+  if(t.dataset.vt!=null){const a=P.acts[+t.dataset.vt];a.on=!a.on;return draw()}
+  const a=P.acts[+t.dataset.vi];if(t.dataset.vc!=null)a.ci=+t.dataset.vc;if(t.dataset.vs!=null)a.slots=[[0],[1],[0,1]][+t.dataset.vs];if(t.dataset.vk!=null)a.k=+t.dataset.vk;draw()};
+ $('vGo').onclick=()=>{const m=md(),snap={},d=P.day;let n=0;
+  P.acts.filter(a=>a.on).forEach(a=>a.slots.forEach(s=>{const key=`${a.ci}-${d}-${s}`;if(!(key in snap))snap[key]=m[key]?{...m[key]}:null;
+   if(a.v==='add')m[key]={t:(a.t||'').trim(),k:a.k};else delete m[key];n++;
+   if(a.v==='add'&&a.t&&!placeList().some(x=>norm(x)===norm(a.t))){(SC.places||(SC.places=[])).push(a.t.trim())}}));
+  saveSC();if(vRec)try{vRec.abort()}catch(_){};closeModal();sDay=d;route(true);
+  toast(`اتسجل ${ar(n)} تعديل بالصوت`,()=>{const mm=md();for(const[k,v]of Object.entries(snap)){if(v)mm[k]=v;else delete mm[k]}saveSC()})};
+}
 function openMsg(d){const txt=dayMsg(d);modal(`<h2>رسالة واتساب</h2><p class="s2">${WD[wd(d)]} ${ar(d)} ${MONTHS[SC.m]} ${ar(SC.y)}. تقدر تعدّل فيها قبل ما تبعت.</p><textarea id="wTxt" rows="13">${esc(txt)}</textarea>
  <div class="row3" style="margin-top:12px"><a class="btn" id="wOpen" href="https://wa.me/?text=${encodeURIComponent(txt)}" target="_blank" rel="noopener" style="display:grid;place-items:center;text-decoration:none">واتساب</a><button class="btn ghost" id="wCopy">نسخ</button><button class="btn ghost" id="wNo">إغلاق</button></div>
  <p class="s2" style="margin:10px 0 0">لو واتساب مافتحش، دوس "نسخ" والصقها في الجروب.</p>`);
@@ -484,7 +563,8 @@ function openImport(){modal(`<h2>استيراد جدول ${MONTHS[SC.m]}</h2><p 
   else done(importRows(parseDelim(await f.text())))}catch(err){$('iMsg').textContent='مقدرتش أقرا الملف. لو Excel، صدّره CSV أو انسخ الجدول والصقه.'}};
  $('iGo').onclick=()=>{const t=$('iText').value;if(!t.trim()){$('iMsg').textContent='الصق الجدول الأول أو اختار ملف.';return}done(importRows(parseDelim(t)))};
  $('iNo').onclick=closeModal}
-$('view').addEventListener('click',e=>{if(cur!=='sched')return;const t=e.target.closest('[data-tab],[data-day],[data-col],[data-cell],[data-mo],[data-newcol],#toPay,#imp,#msgDay,#msgTom');if(!t)return;
+$('view').addEventListener('click',e=>{if(cur!=='sched')return;const t=e.target.closest('[data-tab],[data-day],[data-col],[data-cell],[data-mo],[data-newcol],#toPay,#imp,#msgDay,#msgTom,#voiceBtn');if(!t)return;
+ if(t.id==='voiceBtn')return openVoice();
  if(t.id==='msgDay')return openMsg(sDay);
  if(t.id==='msgTom'){const tm=new Date();tm.setDate(tm.getDate()+1);SC.y=tm.getFullYear();SC.m=tm.getMonth();sDay=tm.getDate();saveSC();route(true);return openMsg(sDay)}
  if(t.dataset.tab){sTab=t.dataset.tab;route(true)}
